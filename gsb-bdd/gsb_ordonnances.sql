@@ -1,207 +1,366 @@
--- =====================================================
--- Projet GSB - Application Ordonnances
--- Script de création de la base de données MySQL
--- =====================================================
--- Auteur : Cours BTS SIO
--- SGBD cible : MySQL 8.0+ / MariaDB 10.3+
--- =====================================================
+-- phpMyAdmin SQL Dump
+-- version 5.2.3
+-- https://www.phpmyadmin.net/
+--
+-- Hôte : mysql:3306
+-- Généré le : jeu. 25 juin 2026 à 08:36
+-- Version du serveur : 8.0.46
+-- Version de PHP : 8.3.31
 
--- Création de la base si elle n'existe pas
-CREATE DATABASE IF NOT EXISTS gsb_ordonnances
-    DEFAULT CHARACTER SET utf8mb4
-    DEFAULT COLLATE utf8mb4_unicode_ci;
-
-USE gsb_ordonnances;
-
--- Suppression des tables existantes (ordre inverse de création
--- pour respecter les contraintes de clés étrangères)
-DROP TABLE IF EXISTS ETRE_ALLERGIQUE;
-DROP TABLE IF EXISTS CONTENIR;
-DROP TABLE IF EXISTS ORDONNANCE;
-DROP TABLE IF EXISTS ALLERGIE;
-DROP TABLE IF EXISTS MEDICAMENT;
-DROP TABLE IF EXISTS MEDECIN;
-DROP TABLE IF EXISTS PATIENT;
+SET SQL_MODE = "NO_AUTO_VALUE_ON_ZERO";
+START TRANSACTION;
+SET time_zone = "+00:00";
 
 
--- -----------------------------------------------------
--- Table PATIENT
--- -----------------------------------------------------
-CREATE TABLE PATIENT (
-    numPatient      INT             NOT NULL AUTO_INCREMENT,
-    nom             VARCHAR(50)     NOT NULL,
-    prenom          VARCHAR(50)     NOT NULL,
-    dateNaissance   DATE            NOT NULL,
-    numeroSecu      CHAR(13)        NOT NULL UNIQUE,
-    poids           INT             NOT NULL,
-    taille          INT             NOT NULL,
-    PRIMARY KEY (numPatient)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+/*!40101 SET @OLD_CHARACTER_SET_CLIENT=@@CHARACTER_SET_CLIENT */;
+/*!40101 SET @OLD_CHARACTER_SET_RESULTS=@@CHARACTER_SET_RESULTS */;
+/*!40101 SET @OLD_COLLATION_CONNECTION=@@COLLATION_CONNECTION */;
+/*!40101 SET NAMES utf8mb4 */;
 
+--
+-- Base de données : `gsb_ordonnances`
+--
 
--- -----------------------------------------------------
--- Table MEDECIN
--- -----------------------------------------------------
-CREATE TABLE MEDECIN (
-    numMedecin      INT             NOT NULL AUTO_INCREMENT,
-    nom             VARCHAR(50)     NOT NULL,
-    prenom          VARCHAR(50)     NOT NULL,
-    dateNaissance   DATE            NOT NULL,
-    numeroRPPS      CHAR(11)        NOT NULL UNIQUE,
-    specialite      VARCHAR(100)    NOT NULL,
-    motDePasse      VARCHAR(255)    NOT NULL,
-    PRIMARY KEY (numMedecin)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+-- --------------------------------------------------------
 
+--
+-- Structure de la table `ALLERGIE`
+--
 
--- -----------------------------------------------------
--- Table MEDICAMENT
--- -----------------------------------------------------
-CREATE TABLE MEDICAMENT (
-    codeMedicament  INT             NOT NULL AUTO_INCREMENT,
-    nom             VARCHAR(100)    NOT NULL,
-    dosage          VARCHAR(50)     NOT NULL,
-    PRIMARY KEY (codeMedicament)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+CREATE TABLE `ALLERGIE` (
+  `codeAllergie` int NOT NULL,
+  `libelle` varchar(100) NOT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 
+--
+-- Déchargement des données de la table `ALLERGIE`
+--
 
--- -----------------------------------------------------
--- Table ALLERGIE
--- -----------------------------------------------------
-CREATE TABLE ALLERGIE (
-    codeAllergie    INT             NOT NULL AUTO_INCREMENT,
-    libelle         VARCHAR(100)    NOT NULL UNIQUE,
-    PRIMARY KEY (codeAllergie)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+INSERT INTO `ALLERGIE` (`codeAllergie`, `libelle`) VALUES
+(1, 'Pénicilline');
 
+-- --------------------------------------------------------
 
--- -----------------------------------------------------
--- Table ORDONNANCE
--- Issue des associations PRESCRIRE et CONCERNER :
--- numMedecin et numPatient sont des clés étrangères
--- -----------------------------------------------------
-CREATE TABLE ORDONNANCE (
-    numOrdonnance   INT             NOT NULL AUTO_INCREMENT,
-    dateEmission    DATETIME        NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    numMedecin      INT             NOT NULL,
-    numPatient      INT             NOT NULL,
-    PRIMARY KEY (numOrdonnance),
-    CONSTRAINT fk_ordonnance_medecin
-        FOREIGN KEY (numMedecin) REFERENCES MEDECIN(numMedecin)
-        ON DELETE RESTRICT ON UPDATE CASCADE,
-    CONSTRAINT fk_ordonnance_patient
-        FOREIGN KEY (numPatient) REFERENCES PATIENT(numPatient)
-        ON DELETE RESTRICT ON UPDATE CASCADE
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+--
+-- Structure de la table `COMPOSER`
+--
 
+CREATE TABLE `COMPOSER` (
+  `codeMedicament` int NOT NULL,
+  `codeMolecule` int NOT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 
--- -----------------------------------------------------
--- Table CONTENIR
--- Issue de l'association porteuse n,n entre
--- ORDONNANCE et MEDICAMENT.
--- Clé primaire composite : (numOrdonnance, codeMedicament)
--- -----------------------------------------------------
-CREATE TABLE CONTENIR (
-    numOrdonnance       INT                 NOT NULL,
-    codeMedicament      INT                 NOT NULL,
-    posologie           VARCHAR(255)        NOT NULL,
-    dureeJours          SMALLINT UNSIGNED   NOT NULL,
-    PRIMARY KEY (numOrdonnance, codeMedicament),
-    CONSTRAINT fk_contenir_ordonnance
-        FOREIGN KEY (numOrdonnance) REFERENCES ORDONNANCE(numOrdonnance)
-        ON DELETE CASCADE ON UPDATE CASCADE,
-    CONSTRAINT fk_contenir_medicament
-        FOREIGN KEY (codeMedicament) REFERENCES MEDICAMENT(codeMedicament)
-        ON DELETE RESTRICT ON UPDATE CASCADE
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+--
+-- Déchargement des données de la table `COMPOSER`
+--
 
+INSERT INTO `COMPOSER` (`codeMedicament`, `codeMolecule`) VALUES
+(1, 1),
+(2, 2),
+(3, 3),
+(4, 4);
 
--- -----------------------------------------------------
--- Table ETRE_ALLERGIQUE
--- Issue de l'association n,n entre PATIENT et ALLERGIE.
--- Clé primaire composite : (numPatient, codeAllergie)
--- -----------------------------------------------------
-CREATE TABLE ETRE_ALLERGIQUE (
-    numPatient      INT             NOT NULL,
-    codeAllergie    INT             NOT NULL,
-    PRIMARY KEY (numPatient, codeAllergie),
-    CONSTRAINT fk_allergique_patient
-        FOREIGN KEY (numPatient) REFERENCES PATIENT(numPatient)
-        ON DELETE CASCADE ON UPDATE CASCADE,
-    CONSTRAINT fk_allergique_allergie
-        FOREIGN KEY (codeAllergie) REFERENCES ALLERGIE(codeAllergie)
-        ON DELETE RESTRICT ON UPDATE CASCADE
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+-- --------------------------------------------------------
 
+--
+-- Structure de la table `CONTENIR`
+--
 
--- =====================================================
--- Jeu de test
--- =====================================================
+CREATE TABLE `CONTENIR` (
+  `numOrdonnance` int NOT NULL,
+  `codeMedicament` int NOT NULL,
+  `posologie` varchar(255) NOT NULL,
+  `dureeJours` smallint UNSIGNED NOT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 
-INSERT INTO MEDECIN
-    (nom, prenom, dateNaissance, numeroRPPS, specialite, motDePasse)
-VALUES
-    ('DURAND', 'Paul',   '1970-01-15', '10101010101', 'Généraliste', 'secret'),
-    ('MARTIN', 'Claire', '1982-06-20', '20202020202', 'Cardiologue', 'secret');
+-- --------------------------------------------------------
 
-INSERT INTO PATIENT
-    (nom, prenom, dateNaissance, numeroSecu)
-VALUES
-    ('DUPONT', 'Marie', '1985-03-14', '2850314123456'),
-    ('LEROY',  'Jean',  '1960-07-22', '1600722123456');
+--
+-- Structure de la table `ETRE_ALLERGIQUE`
+--
 
-INSERT INTO MEDICAMENT (nom, dosage) VALUES
-    ('Doliprane',    '500 mg'),
-    ('Amoxicilline', '1 g'),
-    ('Aspirine',     '500 mg');
+CREATE TABLE `ETRE_ALLERGIQUE` (
+  `numPatient` int NOT NULL,
+  `codeAllergie` int NOT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 
-INSERT INTO ALLERGIE (libelle) VALUES
-    ('Pénicilline'),
-    ('Aspirine'),
-    ('Iode');
+--
+-- Déchargement des données de la table `ETRE_ALLERGIQUE`
+--
 
--- Une ordonnance prescrite par Dr Durand pour Marie Dupont
-INSERT INTO ORDONNANCE (dateEmission, numMedecin, numPatient) VALUES
-    ('2026-05-11 10:30:00', 1, 1);
+INSERT INTO `ETRE_ALLERGIQUE` (`numPatient`, `codeAllergie`) VALUES
+(1, 1);
 
--- Deux médicaments sur cette ordonnance
-INSERT INTO CONTENIR
-    (numOrdonnance, codeMedicament, posologie, dureeJours)
-VALUES
-    (1, 1, '1 comprimé 3 fois par jour', 5),
-    (1, 2, '1 comprimé matin et soir',   7);
+-- --------------------------------------------------------
 
--- Marie est allergique à la pénicilline
-INSERT INTO ETRE_ALLERGIQUE (numPatient, codeAllergie) VALUES
-    (1, 1);
+--
+-- Structure de la table `MEDECIN`
+--
 
+CREATE TABLE `MEDECIN` (
+  `numMedecin` int NOT NULL,
+  `nom` varchar(50) NOT NULL,
+  `prenom` varchar(50) NOT NULL,
+  `dateNaissance` date NOT NULL,
+  `numeroRPPS` char(11) NOT NULL,
+  `specialite` varchar(100) NOT NULL,
+  `motDePasse` varchar(255) NOT NULL,
+  `Email` varchar(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci DEFAULT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 
--- =====================================================
--- Quelques requêtes de vérification
--- =====================================================
+--
+-- Déchargement des données de la table `MEDECIN`
+--
 
--- Liste des ordonnances avec le médecin et le patient
-SELECT  o.numOrdonnance,
-        o.dateEmission,
-        CONCAT('Dr ', m.nom)        AS medecin,
-        CONCAT(p.prenom, ' ', p.nom) AS patient
-FROM    ORDONNANCE o
-JOIN    MEDECIN m ON m.numMedecin = o.numMedecin
-JOIN    PATIENT p ON p.numPatient = o.numPatient;
+INSERT INTO `MEDECIN` (`numMedecin`, `nom`, `prenom`, `dateNaissance`, `numeroRPPS`, `specialite`, `motDePasse`, `Email`) VALUES
+(6, 'DURAND', 'Paul', '1970-01-15', '10101010101', 'Généraliste', '2bb80d537b1da3e38bd30361aa855686bde0eacd7162fef6a25fe97bf527a25b', ''),
+(7, 'MARTIN', 'Claire', '1982-06-20', '20202020202', 'Cardiologue', '2bb80d537b1da3e38bd30361aa855686bde0eacd7162fef6a25fe97bf527a25b', '');
 
--- Détail d'une ordonnance avec ses médicaments
-SELECT  o.numOrdonnance,
-        med.nom         AS medicament,
-        med.dosage,
-        c.posologie,
-        c.dureeJours
-FROM    ORDONNANCE o
-JOIN    CONTENIR   c   ON c.numOrdonnance  = o.numOrdonnance
-JOIN    MEDICAMENT med ON med.codeMedicament = c.codeMedicament
-WHERE   o.numOrdonnance = 1;
+-- --------------------------------------------------------
 
--- Liste des allergies d'un patient
-SELECT  a.libelle
-FROM    ETRE_ALLERGIQUE ea
-JOIN    ALLERGIE        a ON a.codeAllergie = ea.codeAllergie
-WHERE   ea.numPatient = 1;
+--
+-- Structure de la table `MEDICAMENT`
+--
+
+CREATE TABLE `MEDICAMENT` (
+  `codeMedicament` int NOT NULL,
+  `nom` varchar(100) NOT NULL,
+  `dosage` varchar(50) NOT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+
+--
+-- Déchargement des données de la table `MEDICAMENT`
+--
+
+INSERT INTO `MEDICAMENT` (`codeMedicament`, `nom`, `dosage`) VALUES
+(1, 'Paracétamol', '500mg'),
+(2, 'Ibuprofène', '400mg'),
+(3, 'Amoxicilline', '1g'),
+(4, 'Doliprane', '1000mg'),
+(5, 'Cetirizine', '10mg'),
+(6, 'Spasfon', '80mg'),
+(7, 'Tramadol', '50mg'),
+(8, 'Augmentin', '1g/125mg');
+
+-- --------------------------------------------------------
+
+--
+-- Structure de la table `MOLECULE`
+--
+
+CREATE TABLE `MOLECULE` (
+  `codeMolecule` int NOT NULL,
+  `nom` varchar(100) NOT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+
+--
+-- Déchargement des données de la table `MOLECULE`
+--
+
+INSERT INTO `MOLECULE` (`codeMolecule`, `nom`) VALUES
+(1, 'Paracetamol'),
+(2, 'Ibuprofene'),
+(3, 'Amoxicilline'),
+(4, 'Acide acetylsalicylique');
+
+-- --------------------------------------------------------
+
+--
+-- Structure de la table `ORDONNANCE`
+--
+
+CREATE TABLE `ORDONNANCE` (
+  `numOrdonnance` int NOT NULL,
+  `dateEmission` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `numMedecin` int NOT NULL,
+  `numPatient` int NOT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+
+-- --------------------------------------------------------
+
+--
+-- Structure de la table `PATIENT`
+--
+
+CREATE TABLE `PATIENT` (
+  `numPatient` int NOT NULL,
+  `nom` varchar(50) NOT NULL,
+  `prenom` varchar(50) NOT NULL,
+  `dateNaissance` date NOT NULL,
+  `numeroSecu` char(13) NOT NULL,
+  `Sex` tinyint(1) DEFAULT NULL,
+  `poids` int NOT NULL,
+  `taille` int NOT NULL,
+  `patho` varchar(250) NOT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+
+--
+-- Déchargement des données de la table `PATIENT`
+--
+
+INSERT INTO `PATIENT` (`numPatient`, `nom`, `prenom`, `dateNaissance`, `numeroSecu`, `Sex`, `poids`, `taille`, `patho`) VALUES
+(1, 'Dupont', 'Marie', '1990-04-12', '1234567890123', NULL, 60, 175, ''),
+(2, 'Dupont', 'Lucas', '1998-03-12', '1980323456701', 1, 0, 0, ''),
+(3, 'Dupont', 'Emma', '2001-11-25', '2011123456702', 0, 0, 0, ''),
+(4, 'Martin', 'Hugo', '1987-07-04', '1870723456703', 1, 0, 0, ''),
+(5, 'Bernard', 'Chloé', '1995-01-19', '1950123456704', 0, 0, 0, ''),
+(6, 'Petit', 'Louis', '1979-09-30', '1790923456705', 1, 0, 0, ''),
+(7, 'Laurent', 'Léa', '2003-05-14', '2030523456706', 0, 0, 0, ''),
+(8, 'Roux', 'Gabriel', '1992-02-08', '1920223456707', 1, 0, 0, ''),
+(9, 'Fournier', 'Manon', '1984-12-03', '1841223456708', 0, 0, 0, ''),
+(10, 'Girard', 'Nathan', '1999-06-27', '1990623456709', 1, 0, 0, ''),
+(11, 'Blanc', 'Sarah', '1990-10-10', '1901023456710', 0, 0, 0, ''),
+(12, 'Meyer', 'Paul', '1988-02-11', '1880223456711', 1, 0, 0, ''),
+(13, 'Chevalier', 'Julie', '1993-09-05', '1930923456712', 0, 0, 0, ''),
+(14, 'Gauthier', 'Maxime', '2000-01-22', '2000123456713', 1, 0, 0, ''),
+(15, 'Mercier', 'Sophie', '1986-04-18', '1860423456714', 0, 0, 0, ''),
+(16, 'Andre', 'Alexandre', '1999-12-09', '1991223456715', 1, 0, 0, ''),
+(17, 'Barbier', 'Camille', '2004-07-30', '2040723456716', 0, 0, 0, ''),
+(18, 'Lemoine', 'Romain', '1991-03-14', '1910323456717', 1, 0, 0, ''),
+(19, 'Renard', 'Anaïs', '1997-08-21', '1970823456718', 0, 0, 0, ''),
+(20, 'Collet', 'Thomas', '1983-06-02', '1830623456719', 1, 0, 0, ''),
+(21, 'Perrot', 'Elise', '2002-11-17', '2021123456720', 0, 0, 0, ''),
+(23, 'JOJO', 'Latinas <3', '1994-11-27', '12345687954', 0, 85, 100, '');
+
+--
+-- Index pour les tables déchargées
+--
+
+--
+-- Index pour la table `ALLERGIE`
+--
+ALTER TABLE `ALLERGIE`
+  ADD PRIMARY KEY (`codeAllergie`),
+  ADD UNIQUE KEY `libelle` (`libelle`);
+
+--
+-- Index pour la table `COMPOSER`
+--
+ALTER TABLE `COMPOSER`
+  ADD PRIMARY KEY (`codeMedicament`,`codeMolecule`),
+  ADD KEY `fk_composer_molecule` (`codeMolecule`);
+
+--
+-- Index pour la table `CONTENIR`
+--
+ALTER TABLE `CONTENIR`
+  ADD PRIMARY KEY (`numOrdonnance`,`codeMedicament`),
+  ADD KEY `fk_contenir_medicament` (`codeMedicament`);
+
+--
+-- Index pour la table `ETRE_ALLERGIQUE`
+--
+ALTER TABLE `ETRE_ALLERGIQUE`
+  ADD PRIMARY KEY (`numPatient`,`codeAllergie`),
+  ADD KEY `fk_allergique_allergie` (`codeAllergie`);
+
+--
+-- Index pour la table `MEDECIN`
+--
+ALTER TABLE `MEDECIN`
+  ADD PRIMARY KEY (`numMedecin`),
+  ADD UNIQUE KEY `numeroRPPS` (`numeroRPPS`);
+
+--
+-- Index pour la table `MEDICAMENT`
+--
+ALTER TABLE `MEDICAMENT`
+  ADD PRIMARY KEY (`codeMedicament`);
+
+--
+-- Index pour la table `MOLECULE`
+--
+ALTER TABLE `MOLECULE`
+  ADD PRIMARY KEY (`codeMolecule`);
+
+--
+-- Index pour la table `ORDONNANCE`
+--
+ALTER TABLE `ORDONNANCE`
+  ADD PRIMARY KEY (`numOrdonnance`),
+  ADD KEY `fk_ordonnance_medecin` (`numMedecin`),
+  ADD KEY `fk_ordonnance_patient` (`numPatient`);
+
+--
+-- Index pour la table `PATIENT`
+--
+ALTER TABLE `PATIENT`
+  ADD PRIMARY KEY (`numPatient`),
+  ADD UNIQUE KEY `numeroSecu` (`numeroSecu`);
+
+--
+-- AUTO_INCREMENT pour les tables déchargées
+--
+
+--
+-- AUTO_INCREMENT pour la table `ALLERGIE`
+--
+ALTER TABLE `ALLERGIE`
+  MODIFY `codeAllergie` int NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=2;
+
+--
+-- AUTO_INCREMENT pour la table `MEDECIN`
+--
+ALTER TABLE `MEDECIN`
+  MODIFY `numMedecin` int NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=8;
+
+--
+-- AUTO_INCREMENT pour la table `MEDICAMENT`
+--
+ALTER TABLE `MEDICAMENT`
+  MODIFY `codeMedicament` int NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=9;
+
+--
+-- AUTO_INCREMENT pour la table `MOLECULE`
+--
+ALTER TABLE `MOLECULE`
+  MODIFY `codeMolecule` int NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=5;
+
+--
+-- AUTO_INCREMENT pour la table `ORDONNANCE`
+--
+ALTER TABLE `ORDONNANCE`
+  MODIFY `numOrdonnance` int NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=5;
+
+--
+-- AUTO_INCREMENT pour la table `PATIENT`
+--
+ALTER TABLE `PATIENT`
+  MODIFY `numPatient` int NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=24;
+
+--
+-- Contraintes pour les tables déchargées
+--
+
+--
+-- Contraintes pour la table `COMPOSER`
+--
+ALTER TABLE `COMPOSER`
+  ADD CONSTRAINT `fk_composer_medicament` FOREIGN KEY (`codeMedicament`) REFERENCES `MEDICAMENT` (`codeMedicament`) ON DELETE CASCADE ON UPDATE CASCADE,
+  ADD CONSTRAINT `fk_composer_molecule` FOREIGN KEY (`codeMolecule`) REFERENCES `MOLECULE` (`codeMolecule`) ON DELETE CASCADE ON UPDATE CASCADE;
+
+--
+-- Contraintes pour la table `CONTENIR`
+--
+ALTER TABLE `CONTENIR`
+  ADD CONSTRAINT `fk_contenir_medicament` FOREIGN KEY (`codeMedicament`) REFERENCES `MEDICAMENT` (`codeMedicament`) ON DELETE RESTRICT ON UPDATE CASCADE,
+  ADD CONSTRAINT `fk_contenir_ordonnance` FOREIGN KEY (`numOrdonnance`) REFERENCES `ORDONNANCE` (`numOrdonnance`) ON DELETE CASCADE ON UPDATE CASCADE;
+
+--
+-- Contraintes pour la table `ETRE_ALLERGIQUE`
+--
+ALTER TABLE `ETRE_ALLERGIQUE`
+  ADD CONSTRAINT `fk_allergique_allergie` FOREIGN KEY (`codeAllergie`) REFERENCES `ALLERGIE` (`codeAllergie`) ON DELETE RESTRICT ON UPDATE CASCADE,
+  ADD CONSTRAINT `fk_allergique_patient` FOREIGN KEY (`numPatient`) REFERENCES `PATIENT` (`numPatient`) ON DELETE CASCADE ON UPDATE CASCADE;
+
+--
+-- Contraintes pour la table `ORDONNANCE`
+--
+ALTER TABLE `ORDONNANCE`
+  ADD CONSTRAINT `fk_ordonnance_medecin` FOREIGN KEY (`numMedecin`) REFERENCES `MEDECIN` (`numMedecin`) ON DELETE RESTRICT ON UPDATE CASCADE,
+  ADD CONSTRAINT `fk_ordonnance_patient` FOREIGN KEY (`numPatient`) REFERENCES `PATIENT` (`numPatient`) ON DELETE RESTRICT ON UPDATE CASCADE;
+COMMIT;
+
+/*!40101 SET CHARACTER_SET_CLIENT=@OLD_CHARACTER_SET_CLIENT */;
+/*!40101 SET CHARACTER_SET_RESULTS=@OLD_CHARACTER_SET_RESULTS */;
+/*!40101 SET COLLATION_CONNECTION=@OLD_COLLATION_CONNECTION */;

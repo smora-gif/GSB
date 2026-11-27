@@ -42,6 +42,9 @@
             Limite = new DataGridViewTextBoxColumn();
             button3 = new Button();
             DateLimConsomation = new DateTimePicker();
+            BtnVoirMolecules = new Button();
+            LabelMolecules = new Label();
+            ListBoxMolecules = new ListBox();
             ((System.ComponentModel.ISupportInitialize)ListDose).BeginInit();
             ((System.ComponentModel.ISupportInitialize)TabMeds).BeginInit();
             SuspendLayout();
@@ -202,11 +205,45 @@
             DateLimConsomation.Size = new Size(219, 23);
             DateLimConsomation.TabIndex = 20;
             // 
+            // BtnVoirMolecules
+            // 
+            BtnVoirMolecules.BackColor = SystemColors.GradientInactiveCaption;
+            BtnVoirMolecules.Location = new Point(513, 50);
+            BtnVoirMolecules.Margin = new Padding(3, 2, 3, 2);
+            BtnVoirMolecules.Name = "BtnVoirMolecules";
+            BtnVoirMolecules.Size = new Size(110, 23);
+            BtnVoirMolecules.TabIndex = 21;
+            BtnVoirMolecules.Text = "Molécules";
+            BtnVoirMolecules.UseVisualStyleBackColor = false;
+            BtnVoirMolecules.Click += BtnVoirMolecules_Click;
+            // 
+            // LabelMolecules
+            // 
+            LabelMolecules.AutoSize = true;
+            LabelMolecules.Location = new Point(960, 32);
+            LabelMolecules.Name = "LabelMolecules";
+            LabelMolecules.Size = new Size(73, 15);
+            LabelMolecules.TabIndex = 22;
+            LabelMolecules.Text = "Molécules :";
+            // 
+            // ListBoxMolecules
+            // 
+            ListBoxMolecules.FormattingEnabled = true;
+            ListBoxMolecules.ItemHeight = 15;
+            ListBoxMolecules.Location = new Point(960, 50);
+            ListBoxMolecules.Margin = new Padding(3, 2, 3, 2);
+            ListBoxMolecules.Name = "ListBoxMolecules";
+            ListBoxMolecules.Size = new Size(200, 139);
+            ListBoxMolecules.TabIndex = 23;
+            // 
             // Creation_ordonnance
             // 
             AutoScaleDimensions = new SizeF(7F, 15F);
             AutoScaleMode = AutoScaleMode.Font;
             ClientSize = new Size(1299, 400);
+            Controls.Add(ListBoxMolecules);
+            Controls.Add(LabelMolecules);
+            Controls.Add(BtnVoirMolecules);
             Controls.Add(DateLimConsomation);
             Controls.Add(button3);
             Controls.Add(TabMeds);
@@ -250,5 +287,8 @@
         private DataGridViewTextBoxColumn Limite;
         private Button button3;
         private DateTimePicker DateLimConsomation;
+        private Button BtnVoirMolecules;
+        private Label LabelMolecules;
+        private ListBox ListBoxMolecules;
     }
 }

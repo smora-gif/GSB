@@ -9,7 +9,7 @@ namespace WinFormsApp1.Controlleurs
     {
         public Medecin Connexion(string rpps, string password)
         {
-            string sql = "SELECT * FROM MEDECIN WHERE numeroRPPS = @rpps AND motDePasse = @password";
+            string sql = "SELECT * FROM MEDECIN WHERE numeroRPPS = @rpps AND motDePasse = SHA2(@password, 256)";
             using (MySqlConnection cnx = DbConnexion.Ouvrir())
             using (MySqlCommand cmd = new MySqlCommand(sql, cnx))
             {
@@ -20,7 +20,7 @@ namespace WinFormsApp1.Controlleurs
                 {
                     if (reader.Read())
                     {
-                        //Extrait les données et evite un crash. Si DBNull Renvoie rien car null en base ça casse tout
+                        //Extrait les données et evite un crash. Verification si en base est pas null car sinon ça crash
                         string numRpps = reader["numeroRPPS"] != DBNull.Value ? reader["numeroRPPS"].ToString() : "";
                         string prenom = reader["prenom"] != DBNull.Value ? reader["prenom"].ToString() : "";
                         string mail = reader["email"] != DBNull.Value ? reader["email"].ToString() : "";

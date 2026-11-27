@@ -15,6 +15,7 @@ namespace WinFormsApp1
     public partial class Creation_ordonnance : Form
     {
         private readonly MedicamentController _medicamentController = new MedicamentController();
+        private readonly MoleculeController _moleculeController = new MoleculeController();
         private List<Medicament> _medicaments = new List<Medicament>();
         public Creation_ordonnance()
         {
@@ -77,6 +78,32 @@ namespace WinFormsApp1
             else if (TabMeds.CurrentRow != null && !TabMeds.CurrentRow.IsNewRow)
             {
                 TabMeds.Rows.Remove(TabMeds.CurrentRow);
+            }
+        }
+        private void BtnVoirMolecules_Click(object sender, EventArgs e)
+        {
+            if (ComBoxMedicament.SelectedItem is not Medicament med)
+            {
+                MessageBox.Show("Veuillez sélectionner un médicament.", "Attention", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
+            }
+            try
+            {
+                List<Molecule> molecules = _moleculeController.ObtenirMoleculesParMedicament(med.Id);
+                ListBoxMolecules.DataSource = null;
+                if (molecules.Count > 0)
+                {
+                    ListBoxMolecules.DataSource = molecules;
+                }
+                else
+                {
+                    ListBoxMolecules.DataSource = new List<string> { "(aucune molécule)" };
+                }
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show("Erreur lors du chargement des molécules : " + ex.Message,
+                                "Erreur", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
         }
     }
