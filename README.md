@@ -25,7 +25,6 @@
 - [Fonctionnalités](#-fonctionnalités)
 - [Base de données](#-base-de-données)
 - [Sécurité](#-sécurité)
-- [Évolutions prévues](#-évolutions-prévues)
 - [Auteur](#-auteur)
 
 ---
@@ -261,20 +260,6 @@ erDiagram
 - **Mots de passe hachés** en SHA-256 dans la base, jamais stockés en clair.
 - **Identifiant RPPS** à 11 chiffres pour l'authentification des médecins.
 - **Clés étrangères** avec `ON DELETE RESTRICT` / `CASCADE` pour garantir l'intégrité des données.
-
----
-
-## 🔭 Évolutions prévues
-
-| Évolution | Description |
-|---|---|
-| Enregistrement de l'inscription | Insérer le nouveau médecin dans la table `MEDECIN` |
-| Enregistrement des ordonnances | Écrire dans les tables `ORDONNANCE` et `CONTENIR` |
-| Historique des ordonnances | Afficher les ordonnances passées sur la fiche patient |
-| Taille du patient | Augmenter la valeur maximale du champ (actuellement 100) |
-| Alerte allergies | Prévenir le médecin si un médicament contient une molécule à laquelle le patient est allergique |
-| Export PDF | Générer l'ordonnance au format PDF pour l'imprimer |
-| Configuration | Déplacer la chaîne de connexion dans un fichier de configuration |
 
 ---
 
