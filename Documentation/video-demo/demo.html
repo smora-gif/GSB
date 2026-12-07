@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Démo GSB Ordonnances</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600;700&display=block" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/gsap@3/dist/gsap.min.js"></script>
+<style>
+  :root { --w: 1920px; --h: 1080px; --bg: #0E1114; --surface: #1C2530; --texte: #EDEFF2; --suave: #8A9AAB; --accent: #9FC3DD; }
+  html, body { margin: 0; width: var(--w); height: var(--h); overflow: hidden; }
+  body { background: radial-gradient(ellipse at 50% 0%, #1C2530 0%, #0E1114 70%); font-family: Inter, system-ui, sans-serif; color: var(--texte); position: relative; }
+
+  /* Éléments permanents */
+  .coin { position: absolute; top: 48px; font-weight: 600; font-size: 16px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--suave); z-index: 10; }
+  .coin.g { left: 96px; } .coin.d { right: 96px; }
+  .coin b { color: var(--accent); font-weight: 600; }
+  .progress { position: absolute; left: 96px; right: 96px; bottom: 44px; height: 3px; background: rgba(255,255,255,0.08); border-radius: 2px; z-index: 10; }
+  .progress i { display: block; height: 100%; background: var(--accent); border-radius: 2px; transform-origin: left center; transform: scaleX(0); }
+
+  .scene { position: absolute; inset: 0; opacity: 0; }
+
+  .tag { font-weight: 600; font-size: 18px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--accent); }
+  .titre { font-family: Anton, sans-serif; text-transform: uppercase; line-height: 1.02; }
+
+  /* Intro / outro */
+  .centre { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
+  .centre .titre { font-size: 150px; margin: 28px 0 24px; }
+  .centre .sous { font-size: 36px; font-weight: 500; color: var(--texte); }
+  .centre .tech { margin-top: 56px; display: flex; gap: 16px; }
+  .pill { padding: 12px 24px; border: 1px solid rgba(255,255,255,0.14); border-radius: 999px; background: rgba(255,255,255,0.05); font-weight: 600; font-size: 18px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--suave); }
+  .halo { position: absolute; width: 900px; height: 360px; left: 50%; top: 50%; transform: translate(-50%,-50%); background: radial-gradient(ellipse, rgba(159,195,221,0.22), transparent 70%); }
+  .barre { width: 120px; height: 6px; background: var(--accent); border-radius: 3px; }
+
+  /* En-tête des scènes */
+  .entete { position: absolute; left: 96px; top: 104px; display: flex; align-items: flex-end; gap: 28px; }
+  .num { font-family: Anton, sans-serif; font-size: 120px; line-height: 0.85; color: transparent; -webkit-text-stroke: 2px rgba(159,195,221,0.55); }
+  .entete .titre { font-size: 76px; margin-top: 10px; }
+
+  /* Écrans */
+  .zone { position: absolute; left: 0; right: 0; top: 268px; height: 560px; display: flex; justify-content: center; align-items: center; perspective: 1600px; }
+  .carte { position: relative; border-radius: 18px; overflow: hidden; border: 1px solid rgba(255,255,255,0.14); box-shadow: 0 40px 80px rgba(0,0,0,0.55), 0 0 0 8px rgba(255,255,255,0.03); background: #fff; line-height: 0; }
+  .carte img { display: block; max-width: 1480px; max-height: 548px; }
+  .carte img.b { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; }
+  .lueur { position: absolute; width: 1300px; height: 420px; left: 50%; top: 50%; transform: translate(-50%,-50%); background: radial-gradient(ellipse, rgba(159,195,221,0.18), transparent 70%); }
+
+  .points { position: absolute; left: 96px; right: 96px; top: 862px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; }
+  .point { display: flex; gap: 18px; align-items: center; padding: 22px 26px; border-radius: 16px; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.10); font-size: 25px; font-weight: 500; line-height: 1.25; }
+  .point::before { content: ""; flex: 0 0 6px; align-self: stretch; background: var(--accent); border-radius: 3px; }
+
+  /* Architecture */
+  .archi { position: absolute; left: 96px; right: 96px; top: 380px; display: flex; align-items: center; justify-content: center; gap: 28px; }
+  .bloc { width: 330px; padding: 40px 32px; border-radius: 20px; background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.12); text-align: center; }
+  .bloc .titre { font-size: 52px; }
+  .bloc .d { margin-top: 14px; font-size: 22px; color: var(--suave); line-height: 1.35; }
+  .bloc.bdd { border-color: rgba(159,195,221,0.5); box-shadow: 0 0 60px rgba(159,195,221,0.15); }
+  .fleche { font-size: 48px; color: var(--accent); }
+  .legende { position: absolute; left: 0; right: 0; top: 760px; text-align: center; font-size: 30px; color: var(--suave); }
+  .legende b { color: var(--texte); font-weight: 600; }
+
+  /* Base de données */
+  .bdd-wrap { position: absolute; left: 96px; right: 96px; top: 410px; display: flex; gap: 80px; align-items: center; }
+  .compteur { font-family: Anton, sans-serif; font-size: 300px; line-height: 0.9; color: var(--accent); }
+  .compteur small { display: block; font-size: 64px; color: var(--texte); }
+  .tables { display: flex; flex-wrap: wrap; gap: 18px; flex: 1; }
+  .table { padding: 22px 30px; border-radius: 14px; font-weight: 700; font-size: 28px; letter-spacing: 0.04em; background: rgba(159,195,221,0.12); border: 1px solid rgba(159,195,221,0.4); }
+  .table.asso { background: rgba(255,255,255,0.04); border: 1px dashed rgba(255,255,255,0.25); color: var(--suave); }
+  .cle { margin-top: 26px; width: 100%; font-size: 22px; color: var(--suave); }
+
+  /* Sécurité */
+  .secu { position: absolute; left: 96px; right: 96px; top: 390px; display: grid; grid-template-columns: repeat(2, 1fr); gap: 28px; }
+  .secu .item { padding: 40px 44px; border-radius: 20px; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.10); }
+  .secu .item .titre { font-size: 46px; color: var(--accent); }
+  .secu .item .d { margin-top: 12px; font-size: 26px; color: var(--texte); }
+</style>
+</head>
+<body>
+  <div class="coin g"><b>GSB</b> · Génération d'ordonnances</div>
+  <div class="coin d" id="etape"></div>
+  <div class="progress"><i></i></div>
+
+  <!-- Intro -->
+  <section class="scene" id="intro">
+    <div class="halo"></div>
+    <div class="centre">
+      <div class="tag">BTS SIO · option SLAM · épreuve E6</div>
+      <div class="titre">Génération<br>d'ordonnances</div>
+      <div class="barre"></div>
+      <div class="sous" style="margin-top:32px">Une application de bureau pour gérer ses patients et préparer des ordonnances</div>
+      <div class="tech"><span class="pill">C#</span><span class="pill">.NET 8</span><span class="pill">Windows Forms</span><span class="pill">MySQL</span><span class="pill">Docker</span></div>
+    </div>
+  </section>
+
+  <!-- Architecture -->
+  <section class="scene" id="archi">
+    <div class="entete"><div><div class="tag">Architecture</div><div class="titre">Une organisation MVC</div></div></div>
+    <div class="archi">
+      <div class="bloc"><div class="titre">Views</div><div class="d">Formulaires<br>Windows Forms</div></div>
+      <div class="fleche">→</div>
+      <div class="bloc"><div class="titre">Controlleurs</div><div class="d">Logique métier<br>et requêtes SQL</div></div>
+      <div class="fleche">→</div>
+      <div class="bloc"><div class="titre">Models</div><div class="d">Person, Medecin,<br>Patient, Medicament…</div></div>
+      <div class="fleche">→</div>
+      <div class="bloc bdd"><div class="titre">MySQL</div><div class="d">Base gsb_ordonnances<br>dans Docker</div></div>
+    </div>
+    <div class="legende">Les vues appellent les contrôleurs, <b>seuls à dialoguer avec la base</b> via DbConnexion.</div>
+  </section>
+
+  <div id="ecrans"></div>
+
+  <!-- Base de données -->
+  <section class="scene" id="bdd">
+    <div class="entete"><div><div class="tag">Base de données</div><div class="titre">gsb_ordonnances</div></div></div>
+    <div class="bdd-wrap">
+      <div class="compteur"><span id="nb">0</span><small>tables</small></div>
+      <div class="tables">
+        <div class="table">MEDECIN</div><div class="table">PATIENT</div><div class="table">ORDONNANCE</div>
+        <div class="table">MEDICAMENT</div><div class="table">MOLECULE</div><div class="table">ALLERGIE</div>
+        <div class="table asso">CONTENIR</div><div class="table asso">ETRE_ALLERGIQUE</div><div class="table asso">COMPOSER</div>
+        <div class="cle">6 tables d'entités + 3 tables d'association · MySQL 8.0 dans Docker, administrée avec phpMyAdmin</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Sécurité -->
+  <section class="scene" id="secu">
+    <div class="entete"><div><div class="tag">Sécurité</div><div class="titre">Des données de santé protégées</div></div></div>
+    <div class="secu">
+      <div class="item"><div class="titre">SHA-256</div><div class="d">Mots de passe hachés, jamais comparés en clair</div></div>
+      <div class="item"><div class="titre">Requêtes paramétrées</div><div class="d">Protection contre l'injection SQL</div></div>
+      <div class="item"><div class="titre">Clés étrangères</div><div class="d">Intégrité des données garantie par la base</div></div>
+      <div class="item"><div class="titre">Compte dédié</div><div class="d">L'application utilise le compte MySQL gsb, pas root</div></div>
+    </div>
+  </section>
+
+  <!-- Outro -->
+  <section class="scene" id="outro">
+    <div class="halo"></div>
+    <div class="centre">
+      <div class="tag">Merci de votre attention</div>
+      <div class="titre">GSB Ordonnances</div>
+      <div class="barre"></div>
+      <div class="sous" style="margin-top:36px">Sebastian MORA — BTS SIO option SLAM</div>
+      <div class="tech"><span class="pill" style="color:var(--texte)">github.com/smora-gif/GSB</span></div>
+    </div>
+  </section>
+
+<script>
+  const ECRANS = [
+    { img: "01-connexion.png", titre: "Connexion du médecin", points: ["Identification par numéro RPPS (11 chiffres)", "Mot de passe vérifié en SHA-256", "Bouton œil pour afficher le mot de passe"] },
+    { img: "02-inscription.png", titre: "Inscription", points: ["Nom, prénom, RPPS, e-mail et spécialité", "Date de naissance et mot de passe confirmé", "Retour à l'écran de connexion"] },
+    { img: "03-page-medecin.png", titre: "Page médecin", points: ["Écran central de l'application", "Modification d'un patient (requête UPDATE)", "Accès aux patients et aux ordonnances"] },
+    { img: "04-creation-patient.png", titre: "Nouveau patient", points: ["Identité et numéro de sécurité sociale", "Poids, taille, sexe et pathologies", "Enregistrement en base (INSERT)"] },
+    { img: "05-liste-patients.png", img2: "05b-recherche-patients.png", titre: "Liste des patients", duree: 13, points: ["Patients triés par nom et prénom", "Recherche par mot-clé (ici « dupont »)", "Double-clic : modifier ou ouvrir la fiche"] },
+    { img: "06-fiche-patient.png", titre: "Fiche patient", points: ["Âge calculé automatiquement", "Allergies du patient (ici : pénicilline)", "Informations issues de plusieurs tables"] },
+    { img: "07-ordonnance.png", titre: "Création d'ordonnance", points: ["Choix du médicament dans le catalogue", "Dose, fréquence et date limite", "Bouton Molécules : composition du médicament"] }
+  ];
+
+  // Construit les scènes d'écran (déterministe, avant la création de la timeline)
+  const conteneur = document.getElementById("ecrans");
+  ECRANS.forEach((e, i) => {
+    const n = String(i + 1).padStart(2, "0");
+    conteneur.insertAdjacentHTML("beforeend", `
+      <section class="scene ecran" id="e${i}">
+        <div class="entete"><div class="num">${n}</div><div><div class="tag">Fonctionnalité ${n} / 07</div><div class="titre">${e.titre}</div></div></div>
+        <div class="zone"><div class="lueur"></div><div class="carte"><img class="a" src="../captures/${e.img}">${e.img2 ? `<img class="b" src="../captures/${e.img2}">` : ""}</div></div>
+        <div class="points">${e.points.map(p => `<div class="point">${p}</div>`).join("")}</div>
+      </section>`);
+  });
+
+  const imgs = [...document.images];
+  const chargees = Promise.all(imgs.map(im => im.complete ? Promise.resolve() : new Promise(r => { im.onload = r; im.onerror = r; })));
+
+  Promise.all([document.fonts.ready, chargees]).then(() => {
+    const tl = gsap.timeline({ defaults: { ease: "power3.out", duration: 0.6 } });
+    const etape = document.getElementById("etape");
+    const label = (txt) => tl.call(() => { etape.textContent = txt; }, null, "<");
+
+    // Sortie commune d'une scène
+    const sortie = (sel) => tl.to(sel, { opacity: 0, y: -24, duration: 0.4, ease: "power2.in" });
+
+    // --- Intro (6 s)
+    tl.set("#intro", { opacity: 1 });
+    label("");
+    tl.from("#intro .halo", { opacity: 0, scale: 0.6, duration: 1.4, ease: "power2.out" }, 0)
+      .from("#intro .tag", { y: 20, opacity: 0 }, 0.2)
+      .from("#intro .titre", { y: 50, opacity: 0, duration: 0.8 }, 0.35)
+      .from("#intro .barre", { scaleX: 0, duration: 0.6 }, 0.8)
+      .from("#intro .sous", { y: 20, opacity: 0 }, 0.95)
+      .from("#intro .pill", { y: 20, opacity: 0, stagger: 0.08 }, 1.2)
+      .to({}, { duration: 3.2 });
+    sortie("#intro");
+
+    // --- Architecture (8 s)
+    tl.set("#archi", { opacity: 1, y: 0 });
+    label("Architecture");
+    tl.from("#archi .entete > div", { x: -40, opacity: 0 })
+      .from("#archi .bloc, #archi .fleche", { y: 40, opacity: 0, stagger: 0.12 }, "-=0.3")
+      .from("#archi .legende", { y: 20, opacity: 0 }, "-=0.2")
+      .to({}, { duration: 5.3 });
+    sortie("#archi");
+
+    // --- Écrans
+    ECRANS.forEach((e, i) => {
+      const s = `#e${i}`;
+      const duree = e.duree || 9;
+      tl.set(s, { opacity: 1, y: 0 });
+      label(`Démonstration · ${String(i + 1).padStart(2, "0")} / 07`);
+      const debut = tl.duration();
+      tl.from(`${s} .num`, { x: -30, opacity: 0 }, debut)
+        .from(`${s} .entete .tag, ${s} .entete .titre`, { x: -40, opacity: 0, stagger: 0.08 }, debut + 0.1)
+        .from(`${s} .lueur`, { opacity: 0, duration: 1.2, ease: "power2.out" }, debut + 0.2)
+        .from(`${s} .carte`, { y: 70, rotationX: 10, opacity: 0, duration: 0.9 }, debut + 0.2)
+        .fromTo(`${s} .carte`, { scale: 1 }, { scale: 1.035, duration: duree - 0.6, ease: "none" }, debut + 0.2)
+        .from(`${s} .point`, { y: 30, opacity: 0, stagger: 0.12 }, debut + 0.8);
+      if (e.img2) {
+        tl.to(`${s} .carte img.b`, { opacity: 1, duration: 0.6, ease: "power2.inOut" }, debut + duree / 2 - 0.3)
+          .to(`${s} .point:nth-child(2)`, { borderColor: "rgba(159,195,221,0.7)", backgroundColor: "rgba(159,195,221,0.14)", duration: 0.5 }, "<");
+      }
+      tl.to({}, { duration: 0.01 }, debut + duree - 0.4);
+      sortie(s);
+    });
+
+    // --- Base de données (8 s)
+    tl.set("#bdd", { opacity: 1, y: 0 });
+    label("Base de données");
+    const compte = { v: 0 };
+    tl.from("#bdd .entete > div", { x: -40, opacity: 0 })
+      .from("#bdd .compteur", { scale: 0.85, opacity: 0, duration: 0.7 }, "-=0.3")
+      .to(compte, { v: 9, duration: 1.2, ease: "power2.out", onUpdate: () => { document.getElementById("nb").textContent = Math.round(compte.v); } }, "<")
+      .from("#bdd .table", { y: 24, opacity: 0, stagger: 0.09 }, "<0.2")
+      .from("#bdd .cle", { opacity: 0, y: 16 }, "-=0.2")
+      .to({}, { duration: 4.4 });
+    sortie("#bdd");
+
+    // --- Sécurité (7 s)
+    tl.set("#secu", { opacity: 1, y: 0 });
+    label("Sécurité");
+    tl.from("#secu .entete > div", { x: -40, opacity: 0 })
+      .from("#secu .item", { y: 40, opacity: 0, stagger: 0.12 }, "-=0.3")
+      .to({}, { duration: 4.8 });
+    sortie("#secu");
+
+    // --- Outro (6 s)
+    tl.set("#outro", { opacity: 1, y: 0 });
+    label("");
+    tl.from("#outro .halo", { opacity: 0, scale: 0.6, duration: 1.4, ease: "power2.out" })
+      .from("#outro .tag", { y: 20, opacity: 0 }, "<0.1")
+      .from("#outro .titre", { y: 50, opacity: 0, duration: 0.8 }, "<0.15")
+      .from("#outro .barre", { scaleX: 0 }, "<0.4")
+      .from("#outro .sous, #outro .pill", { y: 20, opacity: 0, stagger: 0.12 }, "<0.15")
+      .to({}, { duration: 3.4 })
+      .to("#outro, .coin, .progress", { opacity: 0, duration: 0.6, ease: "power2.in" });
+
+    // Barre de progression sur toute la durée
+    tl.to(".progress i", { scaleX: 1, duration: tl.duration(), ease: "none" }, 0);
+
+    window.__timeline = tl;
+  });
+</script>
+</body>
+</html>

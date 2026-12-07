@@ -12,6 +12,8 @@
 
 <img src="Documentation/captures/03-page-medecin.png" alt="Page d'accueil du médecin" width="600">
 
+🎬 **[Voir la vidéo de démonstration (1 min 40)](Documentation/video-demo/GSB-Ordonnances-demo.mp4)**
+
 </div>
 
 ---
