@@ -271,7 +271,7 @@
             Name = "Page_Medecin";
             Text = "Page_Medecin";
             // Thème visuel (palette Cielo)
-            BackColor = Color.FromArgb(247, 248, 240);
+            BackColor = Color.FromArgb(232, 240, 234);
             label1.ForeColor = Color.FromArgb(53, 88, 114);
             label1.Font = new Font("Segoe UI Semibold", 9F, FontStyle.Bold);
             label2.ForeColor = Color.FromArgb(53, 88, 114);

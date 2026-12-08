@@ -235,7 +235,7 @@
             ((System.ComponentModel.ISupportInitialize)NumPoids).EndInit();
             ((System.ComponentModel.ISupportInitialize)NumTaille).EndInit();
             // Thème visuel (palette Cielo)
-            BackColor = Color.FromArgb(247, 248, 240);
+            BackColor = Color.FromArgb(242, 234, 224);
             label1.ForeColor = Color.FromArgb(53, 88, 114);
             label1.Font = new Font("Segoe UI Semibold", 9F, FontStyle.Bold);
             label2.ForeColor = Color.FromArgb(53, 88, 114);

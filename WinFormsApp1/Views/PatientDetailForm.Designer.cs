@@ -171,7 +171,7 @@
             Load += PatientDetailForm_Load;
             ((System.ComponentModel.ISupportInitialize)dgvHistorique).EndInit();
             // Thème visuel (palette Cielo)
-            BackColor = Color.FromArgb(247, 248, 240);
+            BackColor = Color.FromArgb(244, 240, 226);
             lblNom.ForeColor = Color.FromArgb(53, 88, 114);
             lblNom.Font = new Font("Segoe UI Semibold", 9F, FontStyle.Bold);
             lblPrenom.ForeColor = Color.FromArgb(53, 88, 114);

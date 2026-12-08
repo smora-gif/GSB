@@ -93,7 +93,7 @@ namespace WinFormsApp1.Views
             Load += PatientListForm_Load;
             ((System.ComponentModel.ISupportInitialize)dgvPatients).EndInit();
             // Thème visuel (palette Cielo)
-            BackColor = Color.FromArgb(247, 248, 240);
+            BackColor = Color.FromArgb(251, 239, 239);
             label1.ForeColor = Color.FromArgb(53, 88, 114);
             label1.Font = new Font("Segoe UI Semibold", 9F, FontStyle.Bold);
             lblNbPatients.ForeColor = Color.FromArgb(53, 88, 114);
